@@ -38,4 +38,4 @@ async function RootLayout(props: { children: ReactNode }) {
 	);
 }
 
-export { RootLayout };
+export default RootLayout;
