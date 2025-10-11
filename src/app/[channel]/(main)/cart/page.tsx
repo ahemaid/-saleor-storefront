@@ -106,4 +106,4 @@ async function Page(props: { params: Promise<{ channel: string }> }) {
 	);
 }
 
-export { Page };
+export default { Page };

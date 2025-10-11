@@ -43,7 +43,12 @@
 		"@typescript-eslint/no-misused-promises": ["error", { "checksVoidReturn": false }]
 	},
 	"overrides": [
-		// ... your other overrides ...
+		{
+			"files": ["*.ts", "*.tsx", "*.js", "*.jsx"],
+			"rules": {
+				"import/no-default-export": "off"
+			}
+		},
 		{
 			"files": ["*.{js,cjs,jsx}"], // Remove mjs, mts, cts, ts, tsx from here
 			"parserOptions": {
