@@ -9,10 +9,12 @@ import { AddButton } from "./AddButton";
 import { VariantSelector } from "@/ui/components/VariantSelector";
 import { ProductImageWrapper } from "@/ui/atoms/ProductImageWrapper";
 import { executeGraphQL } from "@/lib/graphql";
-import { formatMoney, formatMoneyRange } from "@/lib/utils";
+// price hidden: formatMoney/formatMoneyRange removed from UI
 import { CheckoutAddLineDocument, ProductDetailsDocument, ProductListDocument } from "@/gql/graphql";
 import * as Checkout from "@/lib/checkout";
 import { AvailabilityMessage } from "@/ui/components/AvailabilityMessage";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { localeToLanguageCode } from "@/lib/i18n/languageCode";
 
 export async function generateMetadata(
 	props: {
@@ -22,11 +24,14 @@ export async function generateMetadata(
 	parent: ResolvingMetadata,
 ): Promise<Metadata> {
 	const [searchParams, params] = await Promise.all([props.searchParams, props.params]);
+	const locale = await getRequestLocale();
+	const languageCode = localeToLanguageCode(locale);
 
 	const { product } = await executeGraphQL(ProductDetailsDocument, {
 		variables: {
 			slug: decodeURIComponent(params.slug),
 			channel: params.channel,
+			languageCode,
 		},
 		revalidate: 60,
 	});
@@ -35,13 +40,15 @@ export async function generateMetadata(
 		notFound();
 	}
 
-	const productName = product.seoTitle || product.name;
+	const productName = product.translation?.name || product.name;
+	const productSeoTitle = product.translation?.seoTitle || product.seoTitle;
+	const productSeoDescription = product.translation?.seoDescription || product.seoDescription;
 	const variantName = product.variants?.find(({ id }) => id === searchParams.variant)?.name;
 	const productNameAndVariant = variantName ? `${productName} - ${variantName}` : productName;
 
 	return {
-		title: `${product.name} | ${product.seoTitle || (await parent).title?.absolute}`,
-		description: product.seoDescription || productNameAndVariant,
+		title: `${productName} | ${productSeoTitle || (await parent).title?.absolute}`,
+		description: productSeoDescription || productNameAndVariant,
 		alternates: {
 			canonical: process.env.NEXT_PUBLIC_STOREFRONT_URL
 				? process.env.NEXT_PUBLIC_STOREFRONT_URL + `/products/${encodeURIComponent(params.slug)}`
@@ -61,9 +68,12 @@ export async function generateMetadata(
 }
 
 export async function generateStaticParams({ params }: { params: { channel: string } }) {
+	const locale = await getRequestLocale();
+	const languageCode = localeToLanguageCode(locale);
+
 	const { products } = await executeGraphQL(ProductListDocument, {
 		revalidate: 60,
-		variables: { first: 20, channel: params.channel },
+		variables: { first: 20, channel: params.channel, languageCode },
 		withAuth: false,
 	});
 
@@ -73,15 +83,19 @@ export async function generateStaticParams({ params }: { params: { channel: stri
 
 const parser = edjsHTML();
 
-export default async function Page(props: {
+async function Page(props: {
 	params: Promise<{ slug: string; channel: string }>;
 	searchParams: Promise<{ variant?: string }>;
 }) {
 	const [searchParams, params] = await Promise.all([props.searchParams, props.params]);
+	const locale = await getRequestLocale();
+	const languageCode = localeToLanguageCode(locale);
+
 	const { product } = await executeGraphQL(ProductDetailsDocument, {
 		variables: {
 			slug: decodeURIComponent(params.slug),
 			channel: params.channel,
+			languageCode,
 		},
 		revalidate: 60,
 	});
@@ -91,7 +105,8 @@ export default async function Page(props: {
 	}
 
 	const firstImage = product.thumbnail;
-	const description = product?.description ? parser.parse(JSON.parse(product?.description)) : null;
+	const productDescription = product.translation?.description || product.description;
+	const description = productDescription ? parser.parse(JSON.parse(productDescription)) : null;
 
 	const variants = product.variants;
 	const selectedVariantID = searchParams.variant;
@@ -126,14 +141,7 @@ export default async function Page(props: {
 
 	const isAvailable = variants?.some((variant) => variant.quantityAvailable) ?? false;
 
-	const price = selectedVariant?.pricing?.price?.gross
-		? formatMoney(selectedVariant.pricing.price.gross.amount, selectedVariant.pricing.price.gross.currency)
-		: isAvailable
-			? formatMoneyRange({
-					start: product?.pricing?.priceRange?.start?.gross,
-					stop: product?.pricing?.priceRange?.stop?.gross,
-				})
-			: "";
+	// price hidden on PDP
 
 	const productJsonLd: WithContext<Product> = {
 		"@context": "https://schema.org",
@@ -191,11 +199,9 @@ export default async function Page(props: {
 				<div className="flex flex-col pt-6 sm:col-span-1 sm:px-6 sm:pt-0 lg:col-span-3 lg:pt-16">
 					<div>
 						<h1 className="mb-4 flex-auto text-3xl font-medium tracking-tight text-neutral-900">
-							{product?.name}
+							{product.translation?.name || product.name}
 						</h1>
-						<p className="mb-8 text-sm " data-testid="ProductElement_Price">
-							{price}
-						</p>
+						{/* price hidden */}
 
 						{variants && (
 							<VariantSelector
@@ -222,3 +228,5 @@ export default async function Page(props: {
 		</section>
 	);
 }
+
+export { Page };

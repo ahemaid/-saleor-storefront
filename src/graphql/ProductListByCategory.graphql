@@ -1,6 +1,9 @@
-query ProductListByCategory($slug: String!, $channel: String!) {
+query ProductListByCategory($slug: String!, $channel: String!, $languageCode: LanguageCodeEnum!) {
 	category(slug: $slug) {
 		name
+		translation(languageCode: $languageCode) {
+			name
+		}
 		description
 		seoDescription
 		seoTitle

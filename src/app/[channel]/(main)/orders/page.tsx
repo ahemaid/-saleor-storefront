@@ -2,9 +2,15 @@ import { CurrentUserOrderListDocument } from "@/gql/graphql";
 import { executeGraphQL } from "@/lib/graphql";
 import { LoginForm } from "@/ui/components/LoginForm";
 import { OrderListItem } from "@/ui/components/OrderListItem";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { localeToLanguageCode } from "@/lib/i18n/languageCode";
 
-export default async function OrderPage() {
+async function OrderPage() {
+	const locale = await getRequestLocale();
+	const languageCode = localeToLanguageCode(locale);
+
 	const { me: user } = await executeGraphQL(CurrentUserOrderListDocument, {
+		variables: { languageCode },
 		cache: "no-cache",
 	});
 
@@ -36,3 +42,5 @@ export default async function OrderPage() {
 		</div>
 	);
 }
+
+export { OrderPage };

@@ -4,13 +4,15 @@ import { executeGraphQL } from "@/lib/graphql";
 import { Pagination } from "@/ui/components/Pagination";
 import { ProductList } from "@/ui/components/ProductList";
 import { ProductsPerPage } from "@/app/config";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { localeToLanguageCode } from "@/lib/i18n/languageCode";
 
 export const metadata = {
 	title: "Products · Saleor Storefront example",
 	description: "All products in Saleor Storefront example",
 };
 
-export default async function Page(props: {
+async function Page(props: {
 	params: Promise<{ channel: string }>;
 	searchParams: Promise<{
 		cursor: string | string[] | undefined;
@@ -19,12 +21,15 @@ export default async function Page(props: {
 	const searchParams = await props.searchParams;
 	const params = await props.params;
 	const cursor = typeof searchParams.cursor === "string" ? searchParams.cursor : null;
+	const locale = await getRequestLocale();
+	const languageCode = localeToLanguageCode(locale);
 
 	const { products } = await executeGraphQL(ProductListPaginatedDocument, {
 		variables: {
 			first: ProductsPerPage,
 			after: cursor,
 			channel: params.channel,
+			languageCode,
 		},
 		revalidate: 60,
 	});
@@ -51,3 +56,5 @@ export default async function Page(props: {
 		</section>
 	);
 }
+
+export { Page };

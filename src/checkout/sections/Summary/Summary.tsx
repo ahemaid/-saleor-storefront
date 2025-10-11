@@ -2,13 +2,14 @@ import { type FC } from "react";
 import clsx from "clsx";
 import { SummaryItem, type SummaryLine } from "./SummaryItem";
 import { PromoCodeAdd } from "./PromoCodeAdd";
-import { SummaryMoneyRow } from "./SummaryMoneyRow";
-import { SummaryPromoCodeRow } from "./SummaryPromoCodeRow";
+// prices hidden: SummaryMoneyRow and SummaryPromoCodeRow removed from UI
+// import { SummaryMoneyRow } from "./SummaryMoneyRow";
+// import { SummaryPromoCodeRow } from "./SummaryPromoCodeRow";
 import { SummaryItemMoneyEditableSection } from "./SummaryItemMoneyEditableSection";
 import { ChevronDownIcon } from "@/checkout/ui-kit/icons";
 
-import { getFormattedMoney } from "@/checkout/lib/utils/money";
-import { Divider, Money, Title } from "@/checkout/components";
+// import { getFormattedMoney } from "@/checkout/lib/utils/money";
+import { Divider, Title } from "@/checkout/components";
 import {
 	type CheckoutLineFragment,
 	type GiftCardFragment,
@@ -32,12 +33,12 @@ interface SummaryProps {
 export const Summary: FC<SummaryProps> = ({
 	editable = true,
 	lines,
-	totalPrice,
-	subtotalPrice,
-	giftCards = [],
-	voucherCode,
-	shippingPrice,
-	discount,
+	// totalPrice, // prices hidden
+	// subtotalPrice, // prices hidden
+	// giftCards = [], // prices hidden
+	// voucherCode, // prices hidden
+	// shippingPrice, // prices hidden
+	// discount, // prices hidden
 }) => {
 	return (
 		<div
@@ -69,41 +70,7 @@ export const Summary: FC<SummaryProps> = ({
 					<Divider />
 				</>
 			)}
-			<div className="mt-4 flex max-w-full flex-col">
-				<SummaryMoneyRow label="Subtotal" money={subtotalPrice?.gross} ariaLabel="subtotal price" />
-				{voucherCode && (
-					<SummaryPromoCodeRow
-						editable={editable}
-						promoCode={voucherCode}
-						ariaLabel="voucher"
-						label={`Voucher code: ${voucherCode}`}
-						money={discount}
-						negative
-					/>
-				)}
-				{giftCards.map(({ currentBalance, displayCode, id }) => (
-					<SummaryPromoCodeRow
-						key={id}
-						editable={editable}
-						promoCodeId={id}
-						ariaLabel="gift card"
-						label={`Gift Card: •••• •••• ${displayCode}`}
-						money={currentBalance}
-						negative
-					/>
-				))}
-				<SummaryMoneyRow label="Shipping cost" ariaLabel="shipping cost" money={shippingPrice?.gross} />
-				<Divider className="my-4" />
-				<div className="flex flex-row items-baseline justify-between pb-4">
-					<div className="flex flex-row items-baseline">
-						<p className="font-bold">Total price</p>
-						<p color="secondary" className="ml-2">
-							includes {getFormattedMoney(totalPrice?.tax)} tax
-						</p>
-					</div>
-					<Money ariaLabel="total price" money={totalPrice?.gross} data-testid="totalOrderPrice" />
-				</div>
-			</div>
+			<div className="mt-4 flex max-w-full flex-col">{/* prices hidden in checkout summary */}</div>
 		</div>
 	);
 };

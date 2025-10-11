@@ -1,13 +1,17 @@
 import Link from "next/link";
-import Image from "next/image";
 import { LinkWithChannel } from "../atoms/LinkWithChannel";
 import { ChannelSelect } from "./ChannelSelect";
 import { ChannelsListDocument, MenuGetBySlugDocument } from "@/gql/graphql";
 import { executeGraphQL } from "@/lib/graphql";
+import { getMessagesForRequest, getRequestLocale } from "@/lib/i18n/server";
+import { localeToLanguageCode } from "@/lib/i18n/languageCode";
 
 export async function Footer({ channel }: { channel: string }) {
+	const locale = await getRequestLocale();
+	const languageCode = localeToLanguageCode(locale);
+
 	const footerLinks = await executeGraphQL(MenuGetBySlugDocument, {
-		variables: { slug: "footer", channel },
+		variables: { slug: "footer", channel, languageCode },
 		revalidate: 60 * 60 * 24,
 	});
 	const channels = process.env.SALEOR_APP_TOKEN
@@ -17,51 +21,55 @@ export async function Footer({ channel }: { channel: string }) {
 					// and use app token instead
 					Authorization: `Bearer ${process.env.SALEOR_APP_TOKEN}`,
 				},
-		  })
+			})
 		: null;
 	const currentYear = new Date().getFullYear();
+	const t = (await getMessagesForRequest()).common;
 
 	return (
 		<footer className="border-neutral-300 bg-neutral-50">
 			<div className="mx-auto max-w-7xl px-4 lg:px-8">
 				<div className="grid grid-cols-3 gap-8 py-16">
 					{footerLinks.menu?.items?.map((item) => {
+						const itemName = item.translation?.name || item.name;
 						return (
 							<div key={item.id}>
-								<h3 className="text-sm font-semibold text-neutral-900">{item.name}</h3>
+								<h3 className="text-sm font-semibold text-neutral-900">{itemName}</h3>
 								<ul className="mt-4 space-y-4 [&>li]:text-neutral-500">
 									{item.children?.map((child) => {
+										const childName = child.translation?.name || child.name;
 										if (child.category) {
+											const categoryName = child.category.translation?.name || child.category.name;
 											return (
 												<li key={child.id} className="text-sm">
 													<LinkWithChannel href={`/categories/${child.category.slug}`}>
-														{child.category.name}
+														{categoryName}
 													</LinkWithChannel>
 												</li>
 											);
 										}
 										if (child.collection) {
+											const collectionName = child.collection.translation?.name || child.collection.name;
 											return (
 												<li key={child.id} className="text-sm">
 													<LinkWithChannel href={`/collections/${child.collection.slug}`}>
-														{child.collection.name}
+														{collectionName}
 													</LinkWithChannel>
 												</li>
 											);
 										}
 										if (child.page) {
+											const pageTitle = child.page.translation?.title || child.page.title;
 											return (
 												<li key={child.id} className="text-sm">
-													<LinkWithChannel href={`/pages/${child.page.slug}`}>
-														{child.page.title}
-													</LinkWithChannel>
+													<LinkWithChannel href={`/pages/${child.page.slug}`}>{pageTitle}</LinkWithChannel>
 												</li>
 											);
 										}
 										if (child.url) {
 											return (
 												<li key={child.id} className="text-sm">
-													<LinkWithChannel href={child.url}>{child.name}</LinkWithChannel>
+													<LinkWithChannel href={child.url}>{childName}</LinkWithChannel>
 												</li>
 											);
 										}
@@ -82,15 +90,12 @@ export async function Footer({ channel }: { channel: string }) {
 				)}
 
 				<div className="flex flex-col justify-between border-t border-neutral-200 py-10 sm:flex-row">
-					<p className="text-sm text-neutral-500">Copyright &copy; {currentYear} Your Store, Inc.</p>
-					<p className="flex gap-1 text-sm text-neutral-500">
+					<p className="text-sm text-neutral-500"> {t.copyright.replace("{year}", String(currentYear))}</p>{" "}
+					<p className="gap-1 text-sm text-neutral-500">
 						Powered by{" "}
-						<Link target={"_blank"} href={"https://saleor.io/"}>
-							Saleor
+						<Link target={"_blank"} href={"https://sensgai.com"}>
+							SensGAi
 						</Link>{" "}
-						<Link href={"https://github.com/saleor/saleor"} target={"_blank"} className={"opacity-30"}>
-							<Image alt="Saleor github repository" height={20} width={20} src={"/github-mark.svg"} />
-						</Link>
 					</p>
 				</div>
 			</div>

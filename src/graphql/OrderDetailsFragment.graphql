@@ -12,9 +12,16 @@ fragment OrderDetails on Order {
 		variant {
 			id
 			name
+			translation(languageCode: $languageCode) {
+				name
+			}
 			product {
 				id
 				name
+				translation(languageCode: $languageCode) {
+					name
+					description
+				}
 				description
 				slug
 				thumbnail {
@@ -24,6 +31,9 @@ fragment OrderDetails on Order {
 				category {
 					id
 					name
+					translation(languageCode: $languageCode) {
+						name
+					}
 				}
 			}
 			pricing {

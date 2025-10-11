@@ -1,7 +1,13 @@
-query ProductDetails($slug: String!, $channel: String!) {
+query ProductDetails($slug: String!, $channel: String!, $languageCode: LanguageCodeEnum!) {
 	product(slug: $slug, channel: $channel) {
 		id
 		name
+		translation(languageCode: $languageCode) {
+			name
+			seoTitle
+			seoDescription
+			description
+		}
 		slug
 		description
 		seoTitle
@@ -13,6 +19,9 @@ query ProductDetails($slug: String!, $channel: String!) {
 		category {
 			id
 			name
+			translation(languageCode: $languageCode) {
+				name
+			}
 		}
 		variants {
 			...VariantDetails

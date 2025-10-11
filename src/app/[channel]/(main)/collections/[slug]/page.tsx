@@ -3,28 +3,39 @@ import { type ResolvingMetadata, type Metadata } from "next";
 import { ProductListByCollectionDocument } from "@/gql/graphql";
 import { executeGraphQL } from "@/lib/graphql";
 import { ProductList } from "@/ui/components/ProductList";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { localeToLanguageCode } from "@/lib/i18n/languageCode";
 
 export const generateMetadata = async (
 	props: { params: Promise<{ slug: string; channel: string }> },
 	parent: ResolvingMetadata,
 ): Promise<Metadata> => {
 	const params = await props.params;
+	const locale = await getRequestLocale();
+	const languageCode = localeToLanguageCode(locale);
+
 	const { collection } = await executeGraphQL(ProductListByCollectionDocument, {
-		variables: { slug: params.slug, channel: params.channel },
+		variables: { slug: params.slug, channel: params.channel, languageCode },
 		revalidate: 60,
 	});
 
+	const collectionName = collection?.translation?.name || collection?.name;
+	const collectionSeoTitle = collection?.seoTitle;
+	const collectionSeoDescription = collection?.seoDescription;
+
 	return {
-		title: `${collection?.name || "Collection"} | ${collection?.seoTitle || (await parent).title?.absolute}`,
-		description:
-			collection?.seoDescription || collection?.description || collection?.seoTitle || collection?.name,
+		title: `${collectionName || "Collection"} | ${collectionSeoTitle || (await parent).title?.absolute}`,
+		description: collectionSeoDescription || collection?.description || collectionSeoTitle || collectionName,
 	};
 };
 
-export default async function Page(props: { params: Promise<{ slug: string; channel: string }> }) {
+async function Page(props: { params: Promise<{ slug: string; channel: string }> }) {
 	const params = await props.params;
+	const locale = await getRequestLocale();
+	const languageCode = localeToLanguageCode(locale);
+
 	const { collection } = await executeGraphQL(ProductListByCollectionDocument, {
-		variables: { slug: params.slug, channel: params.channel },
+		variables: { slug: params.slug, channel: params.channel, languageCode },
 		revalidate: 60,
 	});
 
@@ -33,11 +44,14 @@ export default async function Page(props: { params: Promise<{ slug: string; chan
 	}
 
 	const { name, products } = collection;
+	const collectionName = collection.translation?.name || name;
 
 	return (
 		<div className="mx-auto max-w-7xl p-8 pb-16">
-			<h1 className="pb-8 text-xl font-semibold">{name}</h1>
+			<h1 className="pb-8 text-xl font-semibold">{collectionName}</h1>
 			<ProductList products={products.edges.map((e) => e.node)} />
 		</div>
 	);
 }
+
+export { Page };

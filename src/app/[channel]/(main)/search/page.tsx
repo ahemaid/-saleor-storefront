@@ -4,19 +4,23 @@ import { executeGraphQL } from "@/lib/graphql";
 import { Pagination } from "@/ui/components/Pagination";
 import { ProductList } from "@/ui/components/ProductList";
 import { ProductsPerPage } from "@/app/config";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { localeToLanguageCode } from "@/lib/i18n/languageCode";
 
 export const metadata = {
 	title: "Search products · Saleor Storefront example",
 	description: "Search products in Saleor Storefront example",
 };
 
-export default async function Page(props: {
+async function Page(props: {
 	searchParams: Promise<Record<"query" | "cursor", string | string[] | undefined>>;
 	params: Promise<{ channel: string }>;
 }) {
 	const [searchParams, params] = await Promise.all([props.searchParams, props.params]);
 	const cursor = typeof searchParams.cursor === "string" ? searchParams.cursor : null;
 	const searchValue = searchParams.query;
+	const locale = await getRequestLocale();
+	const languageCode = localeToLanguageCode(locale);
 
 	if (!searchValue) {
 		notFound();
@@ -38,6 +42,7 @@ export default async function Page(props: {
 			sortBy: ProductOrderField.Rating,
 			sortDirection: OrderDirection.Asc,
 			channel: params.channel,
+			languageCode,
 		},
 		revalidate: 60,
 	});
@@ -71,3 +76,5 @@ export default async function Page(props: {
 		</section>
 	);
 }
+
+export { Page };

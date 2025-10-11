@@ -1,30 +1,32 @@
 import Image from "next/image";
 import { LinkWithChannel } from "../atoms/LinkWithChannel";
-import { formatDate, formatMoney, getHrefForVariant } from "@/lib/utils";
+import { formatDate, getHrefForVariant } from "@/lib/utils";
 import { type OrderDetailsFragment } from "@/gql/graphql";
+import { getMessagesForRequest } from "@/lib/i18n/server";
 import { PaymentStatus } from "@/ui/components/PaymentStatus";
 
 type Props = {
 	order: OrderDetailsFragment;
 };
 
-export const OrderListItem = ({ order }: Props) => {
+export const OrderListItem = async ({ order }: Props) => {
+	const t = (await getMessagesForRequest()).common;
 	return (
 		<li className="bg-white">
 			<div className="flex flex-col gap-2 border bg-neutral-200/20 px-6 py-4 md:grid md:grid-cols-4 md:gap-8">
 				<dl className="flex flex-col divide-y divide-neutral-200 text-sm md:col-span-3 md:grid md:grid-cols-3 md:gap-6 md:divide-none lg:col-span-2">
 					<div className="flex flex-row items-center justify-between py-4 md:flex-col md:items-start md:gap-y-1">
-						<dt className="font-medium text-neutral-900">Order number</dt>
+						<dt className="font-medium text-neutral-900">{t.orderNumber}</dt>
 						<dd className="text-neutral-600">{order.number}</dd>
 					</div>
 					<div className="flex flex-row items-center justify-between py-4 md:flex-col md:items-start md:gap-y-1">
-						<dt className="font-medium text-neutral-900">Date placed</dt>
+						<dt className="font-medium text-neutral-900">{t.datePlaced}</dt>
 						<dd className="text-neutral-600">
 							<time dateTime={order.created}>{formatDate(new Date(order.created))}</time>
 						</dd>
 					</div>
 					<div className="flex flex-row items-center justify-between py-4 md:flex-col md:items-start md:gap-y-1">
-						<dt className="font-medium text-neutral-900">Payment status</dt>
+						<dt className="font-medium text-neutral-900">{t.paymentStatus}</dt>
 						<dd>
 							<PaymentStatus status={order.paymentStatus} />
 						</dd>
@@ -83,7 +85,7 @@ export const OrderListItem = ({ order }: Props) => {
 															})}
 															className="font-medium text-neutral-900"
 														>
-															{product.name}
+															{product.translation?.name || product.name}
 														</LinkWithChannel>
 														{item.variant.name !== item.variant.id && Boolean(item.variant.name) && (
 															<p className="mt-1">Variant: {item.variant.name}</p>
@@ -91,29 +93,13 @@ export const OrderListItem = ({ order }: Props) => {
 													</div>
 												</div>
 											</td>
-											<td className="py-6 pr-6 max-md:hidden">
-												{item.quantity} ×{" "}
-												{item.variant.pricing?.price &&
-													formatMoney(
-														item.variant.pricing.price.gross.amount,
-														item.variant.pricing.price.gross.currency,
-													)}
-											</td>
+											<td className="py-6 pr-6 max-md:hidden">{/* unit price hidden */}</td>
 											<td className="py-6 text-end">
 												<div className="flex flex-col gap-1 text-neutral-900">
-													{item.variant.pricing?.price &&
-														formatMoney(
-															item.variant.pricing.price.gross.amount * item.quantity,
-															item.variant.pricing.price.gross.currency,
-														)}
+													{/* total price hidden */}
 													{item.quantity > 1 && (
 														<span className="text-xs md:hidden">
-															{item.quantity} ×{" "}
-															{item.variant.pricing?.price &&
-																formatMoney(
-																	item.variant.pricing.price.gross.amount,
-																	item.variant.pricing.price.gross.currency,
-																)}
+															{item.quantity} × {/* unit price hidden */}
 														</span>
 													)}
 												</div>
@@ -125,8 +111,8 @@ export const OrderListItem = ({ order }: Props) => {
 						</table>
 					</div>
 					<dl className="flex justify-between border-y py-6 text-sm font-medium text-neutral-900 md:border md:px-6">
-						<dt>Total amount including delivery</dt>
-						<dd>{formatMoney(order.total.gross.amount, order.total.gross.currency)}</dd>
+						<dt>{t.totalAmountIncludingDelivery}</dt>
+						<dd>{/* order total hidden */}</dd>
 					</dl>
 				</>
 			)}

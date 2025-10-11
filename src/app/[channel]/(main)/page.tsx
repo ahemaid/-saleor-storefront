@@ -1,19 +1,25 @@
 import { ProductListByCollectionDocument } from "@/gql/graphql";
 import { executeGraphQL } from "@/lib/graphql";
 import { ProductList } from "@/ui/components/ProductList";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { localeToLanguageCode } from "@/lib/i18n/languageCode";
 
 export const metadata = {
-	title: "ACME Storefront, powered by Saleor & Next.js",
+	title: "Qalami Storefront, powered by SensGAi.com",
 	description:
 		"Storefront Next.js Example for building performant e-commerce experiences with Saleor - the composable, headless commerce platform for global brands.",
 };
 
-export default async function Page(props: { params: Promise<{ channel: string }> }) {
+async function Page(props: { params: Promise<{ channel: string }> }) {
 	const params = await props.params;
+	const locale = await getRequestLocale();
+	const languageCode = localeToLanguageCode(locale);
+
 	const data = await executeGraphQL(ProductListByCollectionDocument, {
 		variables: {
 			slug: "featured-products",
 			channel: params.channel,
+			languageCode,
 		},
 		revalidate: 60,
 	});
@@ -31,3 +37,5 @@ export default async function Page(props: { params: Promise<{ channel: string }>
 		</section>
 	);
 }
+
+export { Page };
