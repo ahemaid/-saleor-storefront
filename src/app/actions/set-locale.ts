@@ -2,10 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import {
-	SUPPORTED_LOCALES,
-	type Locale,
-} from "/Users/ahemid/Documents/Dev/-saleor-storefront/src/lib/i18n/locales";
+import { SUPPORTED_LOCALES, type Locale } from "@/lib/i18n/locales";
 
 export async function setLocale(locale: Locale, returnTo?: string) {
 	const store = await cookies();

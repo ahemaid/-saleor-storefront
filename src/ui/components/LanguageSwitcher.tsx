@@ -2,11 +2,8 @@
 
 import { useTransition } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { setLocale } from "@app/actions/set-locale";
-import {
-	SUPPORTED_LOCALES,
-	type Locale,
-} from "/Users/ahemid/Documents/Dev/-saleor-storefront/src/lib/i18n/locales";
+import { setLocale } from "@/app/actions/set-locale";
+import { SUPPORTED_LOCALES, type Locale } from "@/lib/i18n/locales";
 
 export function LanguageSwitcher({ current }: { current: string }) {
 	const pathname = usePathname();
