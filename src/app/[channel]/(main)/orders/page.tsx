@@ -43,4 +43,4 @@ async function OrderPage() {
 	);
 }
 
-export { OrderPage };
+export default { OrderPage };

@@ -32,4 +32,4 @@ async function CheckoutPage(props: { searchParams: Promise<{ checkout?: string; 
 	);
 }
 
-export { CheckoutPage };
+export default { CheckoutPage };
