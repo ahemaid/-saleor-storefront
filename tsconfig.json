@@ -24,13 +24,14 @@
 				"name": "next"
 			}
 		],
+		"baseUrl": ".",
 		"paths": {
 			"@/*": ["./src/*"],
-			"@ui/*": ["./src/components/*"]
+			"@ui/*": ["./src/ui/components/*"],
+			"@app/*": ["./src/app/*"]
 		},
 		"types": ["react-dom/canary"]
 	},
-
 	"include": [
 		"next-env.d.ts",
 		"src/**/*.ts",

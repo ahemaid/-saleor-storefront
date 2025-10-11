@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { setLocale } from "/Users/ahemid/Documents/Dev/-saleor-storefront/src/app/actions/set-locale";
+import { setLocale } from "@app/actions/set-locale";
 import {
 	SUPPORTED_LOCALES,
 	type Locale,
