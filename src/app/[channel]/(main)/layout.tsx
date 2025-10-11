@@ -7,10 +7,7 @@ export const metadata = {
 	description: "Starter pack for building performant e-commerce experiences with Saleor.",
 };
 
-export default async function RootLayout(props: {
-	children: ReactNode;
-	params: Promise<{ channel: string }>;
-}) {
+export default async function Layout(props: { children: ReactNode; params: Promise<{ channel: string }> }) {
 	const channel = (await props.params).channel;
 
 	return (

@@ -57,4 +57,4 @@ async function Page(props: {
 	);
 }
 
-export default { Page };
+export default Page;

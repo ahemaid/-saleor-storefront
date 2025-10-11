@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 		: undefined,
 };
 
-async function RootLayout(props: { children: ReactNode }) {
+export default async function RootLayout(props: { children: ReactNode }) {
 	const { children } = props;
 	const locale = await getRequestLocale();
 	const dir = isRtlLocale(locale) ? "rtl" : "ltr";
@@ -38,5 +38,3 @@ async function RootLayout(props: { children: ReactNode }) {
 		</html>
 	);
 }
-
-export default RootLayout;
